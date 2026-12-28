@@ -5,6 +5,7 @@ name: Portable CUDA builds (Windows)
 on:
   push:
     tags: ['v*']
+    branches: ['ci/test-win-source-7a2cc88'] # Temporary fork-only test branch
   workflow_dispatch: # Explicit test build; never publishes without a version tag.
 
 permissions:
