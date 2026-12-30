@@ -58,6 +58,7 @@ class Launcher(unittest.TestCase):
         self.assertEqual(cfg["user_args"], ["--ram-gib", "30.0"])
         self.assertEqual(cfg["arch"], "nemochonk")
         self.assertEqual(cfg["drafting"], "off")
+        self.assertEqual(cfg["sampling"]["top_k"], 64)
         self.assertNotIn("nemochonk_vision", cfg)
         self.assertNotIn("nemochonk_dmtp5", cfg)
         self.assertNotIn("--native", cfg["args"])

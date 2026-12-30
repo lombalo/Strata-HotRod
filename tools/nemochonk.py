@@ -280,7 +280,7 @@ def make_config(a, path, quant, engine, tokenizer, state):
         "cwd": str(ROOT), "tokenizer": str(tokenizer), "gpu": a.gpu,
         "model_name": PREFIX + quant, "port": a.port, "host": a.host,
         "log": str(state / "engine.log"), "reasoning_effort": a.reasoning_effort,
-        "sampling": {"temperature": 1.0, "top_p": 1.0, "min_p": 0.005, "top_k": 0},
+        "sampling": {"temperature": 1.0, "top_p": 1.0, "min_p": 0.005, "top_k": 64},
         "vram_reserve_mib": a.vram_reserve_mib,
         "env": {"STRATA_RAM_KEEP_GIB": str(a.ram_keep_gib)},
         "drafting": "off",
