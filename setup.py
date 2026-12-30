@@ -20,7 +20,7 @@ What the first run does (each step is skipped when it is already done):
   6. prepares the model for Strata and fetches the MTP draft layer (~5 GB, from the original Qwen checkpoint)
   7. writes run-<model>.bat / run-<model>.sh and starts the model
 
-Options: --family qwen|swift, --model Q2_0|IQ2_XS|IQ3_XXS|IQ3_S, --context 32768, --rope-scaling none|linear|yarn
+Options: --family qwen|swift (experimental NemoChonk: --family nemochonk --help), --model Q2_0|IQ2_XS|IQ3_XXS|IQ3_S, --context 32768, --rope-scaling none|linear|yarn
 (--rope-scale F; past the trained 262144 the setup adds yarn and the factor is the final context over 262144,
 at least 1 - an explicit --rope-scaling none is refused for such a context), --vision yes|no|gpu|cpu, --port
 8080, --yes (recommended
@@ -6271,6 +6271,14 @@ def preview_family(a) -> int:
 
 
 def main() -> int:
+    # The Mistral family has a separate native engine and tokenizer/API stack.
+    # Dispatch only an explicit family, before any Qwen installer logic.
+    argv = sys.argv[1:]
+    if any(v == "--family=nemochonk" or
+           (v == "--family" and i + 1 < len(argv) and argv[i + 1] == "nemochonk")
+           for i, v in enumerate(argv)):
+        from tools import nemochonk
+        return nemochonk.main(argv)
     if sys.platform == "darwin":                       # a Mac: metal/setup_mac.py (the Metal engine)
         return mac_setup(sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

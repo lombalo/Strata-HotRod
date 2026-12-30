@@ -1,6 +1,6 @@
 # NemoChonk Nano 95B support — implementation plan
 
-Status: **planning only**. No engine, installer, or default behavior is changed by this commit.
+Status: **initial native integration implemented; hardware validation pending**. See [NemoChonk setup and test](NEMOCHONK.md) for the current branch, validation results and remaining limitations.
 
 - HotRod base: `ac67d5ca8f4ab3a97ef7b5d40fffb43308ff904a` (fork main).
 - Candidate upstream source: [Niko1221/Strata @ 60ae5d102c20aa51bde0eeb77ab4cb21d935973b](https://github.com/Niko1221/Strata/tree/60ae5d102c20aa51bde0eeb77ab4cb21d935973b).

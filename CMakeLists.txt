@@ -9,6 +9,35 @@
 # and is wrong about its own performance, which is the worst of both outcomes.
 cmake_minimum_required(VERSION 3.24)
 project(strata VERSION 0.1.45 LANGUAGES CXX)
+# Independent native NemoChonk build. Off by default: the Qwen/HIP/SYCL
+# configuration is untouched. NCX's standalone subproject owns its CUDA flags.
+option(STRATA_BUILD_NEMOCHONK "Build only the experimental native NemoChonk CUDA engine" OFF)
+if(STRATA_BUILD_NEMOCHONK)
+  include(ExternalProject)
+  find_package(Git REQUIRED)
+  set(_nemo_source "${CMAKE_CURRENT_SOURCE_DIR}/third_party/strata-nemochonk")
+  if(NOT EXISTS "${_nemo_source}/engine/src/nemochonk/CMakeLists.txt")
+    message(FATAL_ERROR "Initialize the pinned source: git submodule update --init --depth 1 third_party/strata-nemochonk")
+  endif()
+  execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${_nemo_source}" rev-parse HEAD
+    OUTPUT_VARIABLE _nemo_commit OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE _nemo_git_rc)
+  if(NOT _nemo_git_rc EQUAL 0 OR NOT _nemo_commit STREQUAL "60ae5d102c20aa51bde0eeb77ab4cb21d935973b")
+    message(FATAL_ERROR "NemoChonk dependency is not at its pinned revision; run git submodule update --init")
+  endif()
+  set(STRATA_NEMOCHONK_CUDA_ARCH "89" CACHE STRING "CUDA architecture for NemoChonk (89 = RTX 40 series)")
+  set(_nemo_cmake_args -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=${STRATA_NEMOCHONK_CUDA_ARCH} -DNCX_FLEET_RPATH=OFF)
+  if(CMAKE_CUDA_COMPILER)
+    list(APPEND _nemo_cmake_args "-DCMAKE_CUDA_COMPILER=${CMAKE_CUDA_COMPILER}")
+  endif()
+  ExternalProject_Add(strata-nemochonk
+    SOURCE_DIR "${_nemo_source}/engine/src/nemochonk"
+    BINARY_DIR "${CMAKE_BINARY_DIR}/nemochonk"
+    CMAKE_ARGS ${_nemo_cmake_args}
+    BUILD_COMMAND "${CMAKE_COMMAND}" --build <BINARY_DIR> --target ncx
+    INSTALL_COMMAND ""
+    BUILD_ALWAYS TRUE)
+  return()
+endif()
 # EXPERIMENTAL: the Intel Arc engine, the SYCL port in sycl/ (PR #423; icpx + oneMKL, docs/INTEL_ARC.md). It is its
 # own project that takes the unported sources from src/; with this on, nothing below is configured.
 option(STRATA_ENABLE_SYCL "EXPERIMENTAL: build the Intel Arc (SYCL) engine from sycl/ - docs/INTEL_ARC.md" OFF)

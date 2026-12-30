@@ -105,6 +105,10 @@ tokens/s; the learners were still cold, and it has not been measured as widely a
 > the **Coder** (a half-expert coding version, about 9 tokens/s). `setup.py` is the Qwen3.8-Flash-Next installer; Qwen4 is built by hand (see below).
 > The two branches are kept apart on purpose.
 
+> **Experimental Mistral 5 Nano (NemoChonk-Nano-95B-A7B):** a separate native CUDA engine
+> for ISTA GSQ-RCO GGUFs is available on this branch for Linux testing. See
+> [NemoChonk setup and test](docs/NEMOCHONK.md). Qwen paths remain unchanged.
+
 ## Models
 
 <div align="justify">

@@ -1,0 +1,3 @@
+[submodule "strata-nemochonk"]
+	path = third_party/strata-nemochonk
+	url = https://github.com/Niko1221/Strata.git
